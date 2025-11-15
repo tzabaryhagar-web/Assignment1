@@ -9,9 +9,17 @@ Playlist::Playlist(const std::string& name)
 // TODO: Fix memory leaks!
 // Students must fix this in Phase 1
 Playlist::~Playlist() {
-    #ifdef DEBUG
+    PlaylistNode* current = head;
+    PlaylistNode* next_node = nullptr;
+
+    while (current != nullptr) {
+        next_node = current->next;
+        delete current->track;
+        delete current; 
+        current = next_node;
+    }
+    head = nullptr;
     std::cout << "Destroying playlist: " << playlist_name << std::endl;
-    #endif
 }
 
 void Playlist::add_track(AudioTrack* track) {
@@ -49,7 +57,8 @@ void Playlist::remove_track(const std::string& title) {
         } else {
             head = current->next;
         }
-
+        delete current->track;
+        delete current; 
         track_count--;
         std::cout << "Removed '" << title << "' from playlist" << std::endl;
 
