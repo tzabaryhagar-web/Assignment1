@@ -48,6 +48,7 @@ AudioTrack::AudioTrack(const AudioTrack& other)
     std::cout << "AudioTrack copy constructor called for: " << other.title << std::endl;
     #endif
     // Your code here...
+    waveform_data = new double[other.waveform_size];
     for (size_t i = 0; i < other.waveform_size; ++i)
         waveform_data[i] = other.waveform_data[i];
 }
