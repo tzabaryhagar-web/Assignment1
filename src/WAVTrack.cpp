@@ -14,6 +14,11 @@ void WAVTrack::load() {
     // TODO: Implement realistic WAV loading simulation
     // NOTE: Use exactly 2 spaces before the arrow (→) character
 
+    std::cout << "[WAVTrack::load] Loading WAV: " 
+              <<title <<"at <sample_rate>Hz/<bit_depth>bit (uncompressed)...";
+    long long size = duration_seconds * sample_rate * (bit_depth / 8) * 2;
+    std::cout <<"  → Estimated file size:" <<size <<"bytes";
+    std::cout <<"  → Fast loading due to uncompressed format.";
 }
 
 void WAVTrack::analyze_beatgrid() {
@@ -24,16 +29,35 @@ void WAVTrack::analyze_beatgrid() {
     // 2. Calculate beats: (duration_seconds / 60.0) * bpm
     // 3. Print number of beats and mention uncompressed precision
     // should print "  → Estimated beats: <beats>  → Precision factor: 1.0 (uncompressed audio)"
+    long long beats_estimated = (duration_seconds / 60.0) * bpm;
+    std::cout << "  → Estimated beats:\n" <<beats_estimated;
+    std::cout << "  →Compression precision factor: 1 (uncompressed audio).";
 }
 
 double WAVTrack::get_quality_score() const {
     // TODO: Implement WAV quality scoring
     // NOTE: Use exactly 2 spaces before each arrow (→) character
     // NOTE: Cast beats to integer when printing
-    return 0.0; // Replace with your implementation
+    double quality_score = 70;
+    if (sample_rate >= 44100)
+        quality_score = quality_score + 10.0;
+
+    if (sample_rate >= 96000)
+        quality_score = quality_score + 5.0;
+
+    if (bit_depth >= 16)
+        quality_score = quality_score + 10.0;
+
+    if (bit_depth >= 16)
+        quality_score = quality_score + 5.0;
+
+    quality_score = std::min(100.0, quality_score);
+
+    return quality_score; // Replace with your implementation
 }
 
 PointerWrapper<AudioTrack> WAVTrack::clone() const {
     // TODO: Implement the clone method
-    return PointerWrapper<AudioTrack>(nullptr); // Replace with your implementation
+    WAVTrack* new_track = new WAVTrack(*this);
+    return PointerWrapper<AudioTrack>(new_track); // Replace with your implementation
 }
