@@ -48,7 +48,7 @@ AudioTrack::AudioTrack(const AudioTrack& other)
     std::cout << "AudioTrack copy constructor called for: " << other.title << std::endl;
     #endif
     // Your code here...
-    waveform_data = new double[other.waveform_size];
+    waveform_data = new double[waveform_size];
     for (size_t i = 0; i < other.waveform_size; ++i)
         waveform_data[i] = other.waveform_data[i];
 }
@@ -60,17 +60,17 @@ AudioTrack& AudioTrack::operator=(const AudioTrack& other) {
     #endif
     // Your code here...
     if(this != &other) {
+        delete[] waveform_data;
+
         title = other.title;
         artists = other.artists;
         duration_seconds = other.duration_seconds;
         bpm = other.bpm;
         waveform_size = other.waveform_size;
-
-        delete[] waveform_data;
-        waveform_data = new double[other.waveform_size];
+        
+        waveform_data = new double[waveform_size];
         for (size_t i = 0; i < other.waveform_size; ++i)
             waveform_data[i] = other.waveform_data[i];
-
     }
     return *this;
 }
@@ -86,6 +86,8 @@ AudioTrack::AudioTrack(AudioTrack&& other) noexcept
     // detach the other from the object on the heap
     other.waveform_data = nullptr;
     other.waveform_size = 0;
+    other.duration_seconds = 0;
+    other.bpm = 0;
 }
 
 AudioTrack& AudioTrack::operator=(AudioTrack&& other) noexcept {
@@ -108,6 +110,8 @@ AudioTrack& AudioTrack::operator=(AudioTrack&& other) noexcept {
 
         other.waveform_data = nullptr;
         other.waveform_size = 0;
+        other.duration_seconds = 0;
+        other.bpm = 0;
     }
     return *this;
 }
