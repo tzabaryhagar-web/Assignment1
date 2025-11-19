@@ -64,8 +64,19 @@ size_t LRUCache::findSlot(const std::string& track_id) const {
  * TODO: Implement the findLRUSlot() method for LRUCache
  */
 size_t LRUCache::findLRUSlot() const {
-    return 0; // Placeholder
+    size_t min_access = max_size;
+    
+    for (size_t i = 0; i < max_size; ++i) {
+        if (slots[i].isOccupied()){
+            if (slots[i].getLastAccessTime() < slots[min_access].getLastAccessTime() ) {
+                min_access = i;
+            }
+        }
+    }
+
+    return min_access; // Placeholder
 }
+
 
 size_t LRUCache::findEmptySlot() const {
     for (size_t i = 0; i < max_size; ++i) {
