@@ -82,8 +82,8 @@ AudioTrack::AudioTrack(AudioTrack&& other) noexcept
     #endif
     // Your code here...
     // detach the other from the object on the heap
-    other.waveform_data = nullptr;
     other.waveform_size = 0;
+    other.waveform_data = nullptr;
     other.duration_seconds = 0;
     other.bpm = 0;
 }
