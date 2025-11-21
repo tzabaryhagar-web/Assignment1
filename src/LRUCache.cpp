@@ -1,5 +1,6 @@
 #include "LRUCache.h"
 #include <iostream>
+#include <limits>
 
 LRUCache::LRUCache(size_t capacity)
     : slots(capacity), max_size(capacity), access_counter(0) {}
@@ -18,17 +19,18 @@ AudioTrack* LRUCache::get(const std::string& track_id) {
  * TODO: Implement the put() method for LRUCache
  */
 bool LRUCache::put(PointerWrapper<AudioTrack> track) {
+    // if the track pointer is nullptr
     if (!track)
         return false;
     
-    size_t idx = findSlot(track->get_title());
-    if (idx < max_size) {
-        slots[idx].access(++access_counter);
+    // if the track already exists
+    if(contains(track.get()->get_title())){
+        slots[findSlot(track->get_title())].access(++access_counter);
         return false;
     }
 
+    // if not exist will find empty 
     bool evicted = false;
-
     if (isFull())
         evicted = evictLRU();
 
@@ -82,18 +84,14 @@ size_t LRUCache::findSlot(const std::string& track_id) const {
  */
 size_t LRUCache::findLRUSlot() const {
     size_t min_access = max_size;
-    uint64_t min_time = 0;
+    uint64_t min_time = std::numeric_limits<int>::max();
   
     for (size_t i = 0; i < max_size; ++i) {
-        if (slots[i].isOccupied()){
-            uint64_t current_time = slots[i].getLastAccessTime();
-            if (min_access == max_size || current_time < min_time) {
-                min_time = current_time;
-                min_access = i;
-            }
+        if (slots[i].isOccupied() && slots[i].getLastAccessTime() < min_time){
+            min_time = slots[i].getLastAccessTime(); 
+            min_access = i;
         }
     }
-
     return min_access; // Placeholder
 }
 

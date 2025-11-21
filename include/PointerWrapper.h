@@ -73,8 +73,11 @@ public:
      * Don't forget about self-assignment!
      */
     PointerWrapper& operator=(PointerWrapper&& other) noexcept {
-        ptr = other.ptr; 
-        other.ptr = nullptr;
+        if (this != &other) {
+            delete ptr;
+            ptr = other.ptr; 
+            other.ptr = nullptr;
+        }
         return *this;
     }
 
@@ -100,9 +103,6 @@ public:
      * What safety checks should you perform?
      */
     T* operator->() const {
-        if (!ptr) {
-            throw std::runtime_error("Trying to access (->) to a Null PointerWrapper.");
-        }
         return ptr;
     }
 
@@ -138,11 +138,9 @@ public:
      * What should happen to the old pointer?
      */
     void reset(T* new_ptr = nullptr) {
-        if (ptr == new_ptr) { 
-            return;
+        if (ptr) { 
+            delete ptr; 
         }
-
-        delete ptr; 
         ptr = new_ptr;
     }
 

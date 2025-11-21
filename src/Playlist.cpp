@@ -9,7 +9,6 @@ Playlist::Playlist(const std::string& name)
 // TODO: Fix memory leaks!
 // Students must fix this in Phase 1
 
-
 Playlist::~Playlist() {
      #ifdef DEBUG
     std::cout << "Destroying playlist: " << playlist_name << std::endl;
@@ -20,12 +19,12 @@ Playlist::~Playlist() {
     while (current != nullptr) {
         next_node = current->next;
         delete current->track;
+        current->track = nullptr;
         delete current; 
         current = next_node;
     }
     head = nullptr;
 }
-
 
 // Self implement of the copy constructor
 Playlist::Playlist(const Playlist& other)
@@ -37,23 +36,19 @@ Playlist::Playlist(const Playlist& other)
     #endif
     
     PlaylistNode* current_other = other.head; 
-    PlaylistNode* new_tail = nullptr; 
+    PlaylistNode* current_this = nullptr; 
 
     while (current_other != nullptr) {
-       PointerWrapper<AudioTrack> cloned_wrapper = current_other->track->clone();
-       AudioTrack* new_track = cloned_wrapper.release();
-
-       PlaylistNode* newNode = new PlaylistNode(new_track);
-        
         if (head == nullptr) {
-            head = newNode;
-            new_tail = newNode;
-        } else {
-            new_tail->next = newNode;
-            new_tail = newNode;
-        
-        current_other = current_other->next;
+            head = new PlaylistNode(current_other->track->clone().get()); 
+            current_this = head;
+        } 
+        else {
+            PlaylistNode* new_node = new PlaylistNode(current_other->track->clone().get()); 
+            current_this->next = new_node;
+            current_this = current_this->next;
         }   
+        current_other = current_other->next;
     }
 }
 
@@ -69,41 +64,37 @@ Playlist& Playlist::operator=(const Playlist& other) {
         while (current != nullptr) {
             PlaylistNode* next_node = current->next;
             delete current->track; 
+            current->track = nullptr;
             delete current; 
             current = next_node;
         }
 
         // reset this object
         head = nullptr; 
-        track_count = 0;
+        track_count = other.track_count;      
+        playlist_name = other.playlist_name;
 
         // copy complex data - nodes + theirs data
         PlaylistNode* current_this = nullptr; 
         PlaylistNode* current_other = other.head; 
 
         while (current_other != nullptr) { 
-            PointerWrapper<AudioTrack> cloned_wrapper = current_other->track->clone();
-            AudioTrack* new_track = cloned_wrapper.get(); 
-            PlaylistNode* newNode = new PlaylistNode(new_track); 
-            
             if (head == nullptr) {
-                head = newNode;
+                head = new PlaylistNode(current_other->track->clone().get()); 
                 current_this = head;
             } 
+            
             else {
-                current_this->next = newNode;
-                current_this = newNode;
+                PlaylistNode* new_node = new PlaylistNode(current_other->track->clone().get()); 
+                current_this->next = new_node;
+                current_this = current_this->next;
             }
-            current_other = current_other->next;
+            
+            current_other = current_other->next;          
         }
-
-        // copy primitive data
-        playlist_name = other.playlist_name; 
-        track_count = other.track_count;
     }
     return *this;
 }
-
 
 void Playlist::add_track(AudioTrack* track) {
     if (!track) {

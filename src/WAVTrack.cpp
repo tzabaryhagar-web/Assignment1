@@ -29,7 +29,7 @@ void WAVTrack::analyze_beatgrid() {
     // 2. Calculate beats: (duration_seconds / 60.0) * bpm
     // 3. Print number of beats and mention uncompressed precision
     // should print "  → Estimated beats: <beats>  → Precision factor: 1.0 (uncompressed audio)"
-    long long beats_estimated = (duration_seconds / 60.0) * bpm;
+    double beats_estimated = (duration_seconds / 60.0) * bpm;
     std::cout << "  → Estimated beats:\n" <<beats_estimated;
     std::cout << "  →Compression precision factor: 1 (uncompressed audio).";
 }

@@ -31,9 +31,9 @@ void MP3Track::analyze_beatgrid() {
     // TODO: Implement MP3-specific beat detection analysis
     // NOTE: Use exactly 2 spaces before each arrow (→) character
     long long beats_estimated = (duration_seconds / 60.0) *bpm;
-    long long precision_factor = bitrate / 320.0; // this simulates how compression artifacts affect beat detection accuracy
+    double precision_factor = bitrate / 320.0; // this simulates how compression artifacts affect beat detection accuracy
     std::cout << "  → Estimated beats:\n" <<beats_estimated;
-    std::cout << "  →Compression precision factor:" <<precision_factor;
+    std::cout << "  → Compression precision factor:" <<precision_factor;
 }
 
 double MP3Track::get_quality_score() const {
