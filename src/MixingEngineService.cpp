@@ -7,9 +7,12 @@
  * TODO: Implement MixingEngineService constructor
  */
 MixingEngineService::MixingEngineService()
-    : active_deck(0)
+    : active_deck(0), auto_sync(false), bpm_tolerance(0)
 {
     // Your implementation here
+    decks[0] = nullptr;
+    decks[1] = nullptr;
+    std::cout<<"[MixingEngineService] Initialized with 2 empty decks\n";
 }
 
 /**
@@ -17,6 +20,17 @@ MixingEngineService::MixingEngineService()
  */
 MixingEngineService::~MixingEngineService() {
     // Your implementation here
+    std::cout<<"[MixingEngineService] Cleaning up decks.... \n";
+    active_deck = 0;
+    bpm_tolerance = 0;
+    if (decks[0] != nullptr){
+        delete decks[0];
+        decks[0] = nullptr;
+    }
+    if (decks[1] != nullptr){
+        delete decks[1];
+        decks[1] = nullptr;
+    }
 }
 
 
@@ -27,7 +41,53 @@ MixingEngineService::~MixingEngineService() {
  */
 int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
     // Your implementation here
-    return -1; // Placeholder
+    std::cout<<"\n===Loading Track to Deck=== \n";
+    
+    // insert first track
+    if(decks[0] == nullptr && decks[1] == nullptr) {
+        decks[0]->load();
+        PointerWrapper<AudioTrack> wrapped_track = PointerWrapper<AudioTrack>(track.clone());
+        decks[0] = wrapped_track.release();
+        active_deck = 0;
+    }
+
+    else {
+        PointerWrapper<AudioTrack> track_to_clone = PointerWrapper<AudioTrack>(track.clone());
+        if (!track_to_clone) {
+            std::cout<<"[ERROR] Track:" << track.get_title() << "failed to clone\n";
+            return -1;
+        }
+        int target_deck = 1 - active_deck;
+        std::cout<<"[Deck Switch] Target deck:" <<target_deck <<"\n";
+        if(decks[target_deck]){
+            delete decks[target_deck];
+            decks[target_deck] = nullptr;
+        }
+        track_to_clone->load();
+        track_to_clone->analyze_beatgrid();
+        
+        // section H + I
+        if (decks[active_deck] != nullptr && auto_sync){
+            int bpm_active_track = decks[active_deck]->get_bpm();
+            int bpm_cloned_track = track_to_clone->get_bpm();
+            int bpm_difference = std::abs(bpm_active_track - bpm_cloned_track);
+
+            if (bpm_difference < bpm_tolerance){
+                decks[target_deck] = track_to_clone.release();
+                std::cout<<"[Load Complete]" << decks[target_deck]->get_title() 
+                            <<"is now loaded on deck" << target_deck <<"\n";
+            }
+            // section J
+            if (decks[active_deck] != nullptr) {
+                std::cout<<"[Unload] Unloading previous deck" << decks[active_deck]->get_title();
+                delete decks[active_deck];
+                decks[active_deck] = nullptr;
+            }
+        }
+        active_deck = target_deck;
+        std::cout<<"[Active Deck] Switched to deck" << target_deck;
+    }
+    return active_deck; // Placeholder
 }
 
 /**
