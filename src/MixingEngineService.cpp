@@ -7,11 +7,9 @@
  * TODO: Implement MixingEngineService constructor
  */
 MixingEngineService::MixingEngineService()
-    : active_deck(0), auto_sync(false), bpm_tolerance(0)
+    : decks{nullptr,nullptr}, active_deck(0), auto_sync(false), bpm_tolerance(0)
 {
     // Your implementation here
-    decks[0] = nullptr;
-    decks[1] = nullptr;
     std::cout<<"[MixingEngineService] Initialized with 2 empty decks\n";
 }
 
@@ -23,6 +21,7 @@ MixingEngineService::~MixingEngineService() {
     std::cout<<"[MixingEngineService] Cleaning up decks.... \n";
     active_deck = 0;
     bpm_tolerance = 0;
+    auto_sync = false;
     if (decks[0] != nullptr){
         delete decks[0];
         decks[0] = nullptr;
@@ -45,14 +44,19 @@ int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
     
     // insert first track
     if(decks[0] == nullptr && decks[1] == nullptr) {
-        decks[0]->load();
-        PointerWrapper<AudioTrack> wrapped_track = PointerWrapper<AudioTrack>(track.clone());
+        PointerWrapper<AudioTrack> wrapped_track(track.clone());
+
+        if (!wrapped_track) {
+            std::cerr << "[ERROR] Track: " << track.get_title() << " failed to clone\n";
+            return -1;
+        
+        }
         decks[0] = wrapped_track.release();
         active_deck = 0;
     }
 
     else {
-        PointerWrapper<AudioTrack> track_to_clone = PointerWrapper<AudioTrack>(track.clone());
+        PointerWrapper<AudioTrack> track_to_clone(track.clone());
         if (!track_to_clone) {
             std::cout<<"[ERROR] Track:" << track.get_title() << "failed to clone\n";
             return -1;
@@ -68,11 +72,7 @@ int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
         
         // section H + I
         if (decks[active_deck] != nullptr && auto_sync){
-            int bpm_active_track = decks[active_deck]->get_bpm();
-            int bpm_cloned_track = track_to_clone->get_bpm();
-            int bpm_difference = std::abs(bpm_active_track - bpm_cloned_track);
-
-            if (bpm_difference < bpm_tolerance){
+            if (can_mix_tracks(track_to_clone)){ // function from section 4
                 decks[target_deck] = track_to_clone.release();
                 std::cout<<"[Load Complete]" << decks[target_deck]->get_title() 
                             <<"is now loaded on deck" << target_deck <<"\n";
@@ -115,6 +115,20 @@ void MixingEngineService::displayDeckStatus() const {
  */
 bool MixingEngineService::can_mix_tracks(const PointerWrapper<AudioTrack>& track) const {
     // Your implementation here
+    if(decks[active_deck] == nullptr)
+        return false;
+
+    if(track.get() == nullptr)
+        return false;
+
+    int bpm_active_track = decks[active_deck]->get_bpm();
+    int bpm_new_track = track->get_bpm();
+
+    int bpm_difference = std::abs(bpm_active_track - bpm_new_track);
+
+    if (bpm_difference <= bpm_tolerance)
+        return true;
+
     return false; // Placeholder
 }
 
@@ -124,4 +138,10 @@ bool MixingEngineService::can_mix_tracks(const PointerWrapper<AudioTrack>& track
  */
 void MixingEngineService::sync_bpm(const PointerWrapper<AudioTrack>& track) const {
     // Your implementation here
+    if (decks[active_deck] != nullptr && track) {
+        int track_bpm = track->get_bpm();
+        int avg_bpm = (decks[active_deck]->get_bpm() + track_bpm) / 2;
+        track->set_bpm(avg_bpm);
+        std::cout << "[Sync BPM] Syncing BPM from " << decks[active_deck]->get_title() << "to" << track->get_title() << "\n";
+    }
 }
