@@ -64,7 +64,23 @@ bool DJSession::load_playlist(const std::string& playlist_name)  {
  */
 int DJSession::load_track_to_controller(const std::string& track_name) {
     // Your implementation here
-    return 0; // Placeholder
+    AudioTrack* track = library_service.findTrack(track_name);
+    if (!track){
+        std::cout<< "[ERROR] Track: " <<track_name <<"not found in library\n";
+        stats.errors++;  
+        return 0;
+    }
+    std::cout<< "[System] loading track " <<track_name <<"to controller...\n";
+    int chace_value = controller_service.loadTrackToCache(*track);
+    if (chace_value == 1)   
+        stats.cache_hits++;
+    else if (chace_value == 0)
+        stats.cache_misses++;
+    else if (chace_value == -1) {
+        stats.cache_misses++;
+        stats.cache_evictions++;
+    }
+    return chace_value; // Placeholder
 }
 
 /**
@@ -76,7 +92,28 @@ int DJSession::load_track_to_controller(const std::string& track_name) {
 bool DJSession::load_track_to_mixer_deck(const std::string& track_title) {
     std::cout << "[System] Delegating track transfer to MixingEngineService for: " << track_title << std::endl;
     // your implementation here
-    return false; // Placeholder
+    AudioTrack* track = controller_service.getTrackFromCache(track_title);
+    if (!track) {
+        std::cout << "[ERROR] Track: " << track_title <<"not found in cache" <<std::endl;
+        stats.errors++;
+        return false;
+    }
+    int load_to_deck_st = mixing_service.loadTrackToDeck(*track);
+    if (load_to_deck_st == 0){
+        stats.deck_loads_a++;
+        stats.transitions++;
+    } 
+    else if (load_to_deck_st == 1){
+        stats.deck_loads_b++;
+        stats.transitions++;
+    }
+    else if (load_to_deck_st == -1){
+        stats.errors++;
+         std::cout << "[ERROR] Track not loaded" <<std::endl;
+        return false;
+    }
+
+    return true; // Placeholder
 }
 
 /**
@@ -109,6 +146,9 @@ void DJSession::simulate_dj_performance() {
 
     std::cout << "TODO: Implement the DJ performance simulation workflow here." << std::endl;
     // Your implementation here
+    if(play_all) {
+        
+    }
 }
 
 
