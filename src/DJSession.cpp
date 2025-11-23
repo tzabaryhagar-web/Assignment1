@@ -109,7 +109,7 @@ bool DJSession::load_track_to_mixer_deck(const std::string& track_title) {
     }
     else if (load_to_deck_st == -1){
         stats.errors++;
-         std::cout << "[ERROR] Track not loaded" <<std::endl;
+        std::cout << "[ERROR] Track not loaded" <<std::endl;
         return false;
     }
 
@@ -146,9 +146,59 @@ void DJSession::simulate_dj_performance() {
 
     std::cout << "TODO: Implement the DJ performance simulation workflow here." << std::endl;
     // Your implementation here
+    std::vector<std::string> playlists_to_run;
+
     if(play_all) {
-        
+        // extract playlist name and insert to vetor of playlist names
+        for(const std::pair<const std::string, std::vector<int>>& playlist: session_config.playlists) {
+            playlists_to_run.push_back(playlist.first);
+        }
+
+        // sort the playlist names vector
+        std::sort(playlists_to_run.begin(), playlists_to_run.end());
     }
+    // user in interactive mode 
+    else {
+        while (true) {
+        std::string playlist_name = display_playlist_menu_from_config();
+            if (playlist_name.empty())
+                break;
+        playlists_to_run.push_back(playlist_name);
+        }
+    }
+    std::cout << "Session canceled by the user or all playlists played\n";
+
+    for (const std::string& playlist_name : playlists_to_run) {
+        bool loaded_playlisy = load_playlist(playlist_name);
+        if (!loaded_playlisy) {
+            std::cout << "[ERROR] Failed to load playlist '" << playlist_name 
+                      << "'. Skipping to next playlist.\n";
+            stats.errors++;
+            continue;
+        }
+        
+        // C
+        std::vector<std::string> track_titles = library_service.getTrackTitles();
+        for (const std::string& track_title: track_titles) {
+            // track processing loop
+            std::cout << "\n–- Processing:" <<track_title <<"\n";
+            stats.tracks_processed++; 
+            // cache loading phase 
+            load_track_to_controller(track_title); // the function updates the cache stats
+            load_track_to_mixer_deck(track_title); // the function updates the cache stats
+        }
+        
+        print_session_summary();
+        // reset stats for next playlist
+        stats.tracks_processed = 0;
+        stats.cache_hits = 0;
+        stats.cache_misses = 0;
+        stats.cache_evictions = 0;
+        stats.deck_loads_a = 0;
+        stats.deck_loads_b = 0;
+        stats.transitions = 0;
+        stats.errors = 0;
+    }        
 }
 
 
