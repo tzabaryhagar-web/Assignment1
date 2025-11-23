@@ -31,7 +31,7 @@ void WAVTrack::analyze_beatgrid() {
     // should print "  → Estimated beats: <beats>  → Precision factor: 1.0 (uncompressed audio)"
     double beats_estimated = (duration_seconds / 60.0) * bpm;
     std::cout << "  → Estimated beats: " <<beats_estimated;
-    std::cout << "  → Compression precision factor: 1 (uncompressed audio).\n";
+    std::cout << "  → Precision factor: 1 (uncompressed audio).\n";
 }
 
 double WAVTrack::get_quality_score() const {
@@ -48,7 +48,7 @@ double WAVTrack::get_quality_score() const {
     if (bit_depth >= 16)
         quality_score = quality_score + 10.0;
 
-    if (bit_depth >= 16)
+    if (bit_depth >= 24)
         quality_score = quality_score + 5.0;
 
     quality_score = std::min(100.0, quality_score);
