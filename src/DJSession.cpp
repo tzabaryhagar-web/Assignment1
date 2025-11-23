@@ -71,16 +71,16 @@ int DJSession::load_track_to_controller(const std::string& track_name) {
         return 0;
     }
     std::cout<< "[System] loading track " <<track_name <<"to controller...\n";
-    int chace_value = controller_service.loadTrackToCache(*track);
-    if (chace_value == 1)   
+    int cache_value = controller_service.loadTrackToCache(*track);
+    if (cache_value == 1)   
         stats.cache_hits++;
-    else if (chace_value == 0)
+    else if (cache_value == 0)
         stats.cache_misses++;
-    else if (chace_value == -1) {
+    else if (cache_value == -1) {
         stats.cache_misses++;
         stats.cache_evictions++;
     }
-    return chace_value; // Placeholder
+    return cache_value; // Placeholder
 }
 
 /**
