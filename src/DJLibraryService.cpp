@@ -9,6 +9,16 @@
 
 DJLibraryService::DJLibraryService(const Playlist& playlist) 
     : playlist(playlist) {}
+
+
+DJLibraryService::~DJLibraryService() {
+    for (AudioTrack* track : library) {
+        delete track;
+        track = nullptr;
+    }
+}
+
+
 /**
  * @brief Load a playlist from track indices referencing the library
  * @param library_tracks Vector of track info from config
@@ -97,8 +107,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
                                                const std::vector<int>& track_indices) {
     // Your implementation here
     std::cout << "[INFO] Loading playlist:" << playlist_name << std::endl;
-    Playlist new_playlist(playlist_name);
-    
+    this->playlist = Playlist(playlist_name);    
     for(int track_index : track_indices){
 
         if((track_index - 1) >= 0 && (size_t)(track_index -1) <= library.size()){
@@ -110,7 +119,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
             else {
                 cloned_track->load();
                 cloned_track->analyze_beatgrid();
-                new_playlist.add_track(cloned_track);           
+                playlist.add_track(cloned_track);           
                 std::cout << "Added" << cloned_track->get_title() << "to playlist" <<playlist_name <<std::endl;
             }    
         }
@@ -120,8 +129,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
         }
     }
      
-    this->playlist = std::move(new_playlist); 
-    std::cout << "[INFO] Playlist loaded:" << playlist_name <<"(" << new_playlist.get_track_count()<< "tracks)" << std::endl;
+    std::cout << "[INFO] Playlist loaded:" << playlist_name <<"(" << playlist.get_track_count()<< "tracks)" << std::endl;
 
     // For now, add a placeholder to fix the linker error
     // (void)playlist_name;  // Suppress unused parameter warning

@@ -18,6 +18,10 @@ private:
 public:
     MixingEngineService();
     ~MixingEngineService();
+    
+    // Forbid the copy constructor and copy assignment constructor
+    MixingEngineService(const MixingEngineService& other) = delete;
+    MixingEngineService& operator=(const MixingEngineService& other) = delete;
 
     /** Contract: Load a track to the next deck per instant-transition policy
      * - @param track: reference to a cached track to be cloned for the mixer
