@@ -9,7 +9,16 @@
 
 
 DJSession::DJSession(const std::string& name, bool play_all)
-    : session_name(name), play_all(play_all) {
+    : session_name(name),
+    library_service(),
+    controller_service(),
+    mixing_service(),
+    config_manager(),
+    session_config(),
+    track_titles(),
+    play_all(play_all),
+    stats()
+    {
     std::cout << "DJ Session System initialized: " << session_name << std::endl;
 }
 
@@ -186,19 +195,19 @@ void DJSession::simulate_dj_performance() {
             // cache loading phase 
             load_track_to_controller(track_title); // the function updates the cache stats
             load_track_to_mixer_deck(track_title); // the function updates the cache stats
+
+            print_session_summary();
         }
-        
-        print_session_summary();
-        // reset stats for next playlist
-        stats.tracks_processed = 0;
-        stats.cache_hits = 0;
-        stats.cache_misses = 0;
-        stats.cache_evictions = 0;
-        stats.deck_loads_a = 0;
-        stats.deck_loads_b = 0;
-        stats.transitions = 0;
-        stats.errors = 0;
-    }        
+    }
+    // reset stats for next playlist
+    stats.tracks_processed = 0;
+    stats.cache_hits = 0;
+    stats.cache_misses = 0;
+    stats.cache_evictions = 0;
+    stats.deck_loads_a = 0;
+    stats.deck_loads_b = 0;
+    stats.transitions = 0;
+    stats.errors = 0;        
 }
 
 

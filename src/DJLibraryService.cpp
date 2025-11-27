@@ -8,7 +8,8 @@
 
 
 DJLibraryService::DJLibraryService(const Playlist& playlist) 
-    : playlist(playlist) {}
+    : playlist(playlist), library() {}
+
 
 
 DJLibraryService::~DJLibraryService() {
@@ -17,7 +18,6 @@ DJLibraryService::~DJLibraryService() {
         track = nullptr;
     }
 }
-
 
 /**
  * @brief Load a playlist from track indices referencing the library
@@ -38,6 +38,8 @@ void DJLibraryService::buildLibrary(const std::vector<SessionConfig::TrackInfo>&
             info.extra_param1,      // bitrate
             (bool)info.extra_param2 // has_tags
             );
+            std::cout << " - MP3: MP3Track created: " << info.extra_param1 << " kbps\n";
+
         } 
         else if (info.type == "WAV") {
             new_track = new WAVTrack(
@@ -48,16 +50,11 @@ void DJLibraryService::buildLibrary(const std::vector<SessionConfig::TrackInfo>&
             info.extra_param1,      // sample_rate
             info.extra_param2       // bit_depth
             );
+            std::cout << " - WAV: WAVTrack created: " << info.extra_param1 << " Hz/" << info.extra_param2 << " bit\n";
+
         } 
-        
-        if (new_track) {
-            library.push_back(new_track);
-            if (info.type == "MP3") {
-                std::cout << " - MP3: MP3Track created: " << info.extra_param1 << " kbps\n";
-            } else if (info.type == "WAV") {
-                std::cout << " - WAV: WAVTrack created: " << info.extra_param1 << " Hz/" << info.extra_param2 << " bit\n";
-            }
-        }
+
+        library.push_back(new_track);
     }
 
     std::cout << "[INFO] Track Library Built" << library_tracks.size() << "track loaded\n";
@@ -111,7 +108,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
     for(int track_index : track_indices){
 
         if((track_index - 1) >= 0 && (size_t)(track_index -1) <= library.size()){
-            AudioTrack* cloned_track = library[track_index - 1]->clone().release();
+            PointerWrapper<AudioTrack> cloned_track = library[track_index - 1]->clone();
             
             if(!cloned_track) {
                 std::cout << "[ERROR] cloned nullptr" << std::endl;
@@ -119,7 +116,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
             else {
                 cloned_track->load();
                 cloned_track->analyze_beatgrid();
-                playlist.add_track(cloned_track);           
+                playlist.add_track(cloned_track.get());           
                 std::cout << "Added" << cloned_track->get_title() << "to playlist" <<playlist_name <<std::endl;
             }    
         }
