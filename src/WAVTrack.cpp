@@ -14,15 +14,15 @@ void WAVTrack::load() {
     // TODO: Implement realistic WAV loading simulation
     // NOTE: Use exactly 2 spaces before the arrow (→) character
 
-    std::cout << "[WAVTrack::load] Loading WAV: " 
-              <<title << "at <sample_rate>Hz/<bit_depth>bit (uncompressed)...\n";
+    std::cout << "[WAVTrack::load] Loading WAV: \""  << title<<"\" at " << sample_rate << "Hz/" << bit_depth << 
+    "bit (uncompressed)...\n";
     long long size = duration_seconds * sample_rate * (bit_depth / 8) * 2;
     std::cout <<"  → Estimated file size: " <<size << " bytes\n";
     std::cout <<"  → Fast loading due to uncompressed format.\n";
 }
 
 void WAVTrack::analyze_beatgrid() {
-    std::cout << "[WAVTrack::analyze_beatgrid] Analyzing beat grid for: " << title << "\n";
+    std::cout << "[WAVTrack::analyze_beatgrid] Analyzing beat grid for: \"" << title << "\"\n";
     // TODO: Implement WAV-specific beat detection analysis
     // Requirements:
     // 1. Print analysis message with track title
@@ -31,7 +31,7 @@ void WAVTrack::analyze_beatgrid() {
     // should print "  → Estimated beats: <beats>  → Precision factor: 1.0 (uncompressed audio)"
     double beats_estimated = (duration_seconds / 60.0) * bpm;
     std::cout << "  → Estimated beats: " <<beats_estimated;
-    std::cout << "  → Precision factor: 1 (uncompressed audio).\n";
+    std::cout << "  → Precision factor: 1 (uncompressed audio)\n";
 }
 
 double WAVTrack::get_quality_score() const {

@@ -5,6 +5,7 @@
 #include <iostream>
 #include <memory>
 #include <filesystem>
+#include <algorithm>
 
 
 DJLibraryService::DJLibraryService(const Playlist& playlist) 
@@ -38,7 +39,6 @@ void DJLibraryService::buildLibrary(const std::vector<SessionConfig::TrackInfo>&
             info.extra_param1,      // bitrate
             (bool)info.extra_param2 // has_tags
             );
-            std::cout << " - MP3: MP3Track created: " << info.extra_param1 << " kbps\n";
 
         } 
         else if (info.type == "WAV") {
@@ -50,15 +50,14 @@ void DJLibraryService::buildLibrary(const std::vector<SessionConfig::TrackInfo>&
             info.extra_param1,      // sample_rate
             info.extra_param2       // bit_depth
             );
-            std::cout << " - WAV: WAVTrack created: " << info.extra_param1 << " Hz/" << info.extra_param2 << " bit\n";
 
         } 
 
         library.push_back(new_track);
     }
 
-    std::cout << "[INFO] Track Library Built" << library_tracks.size() << "track loaded\n";
-    std::cout << "TODO: Implement DJLibraryService::buildLibrary method\n"<< library_tracks.size() << " tracks to be loaded into library.\n";
+    std::cout << "[INFO] Track library built: " << library_tracks.size() << " tracks loaded\n";
+   // std::cout << "TODO: Implement DJLibraryService::buildLibrary method\n"<< library_tracks.size() << " tracks to be loaded into library.\n";
 }
 
 /**
@@ -103,7 +102,7 @@ AudioTrack* DJLibraryService::findTrack(const std::string& track_title) {
 void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name, 
                                                const std::vector<int>& track_indices) {
     // Your implementation here
-    std::cout << "[INFO] Loading playlist:" << playlist_name << std::endl;
+    std::cout << "[INFO] Loading playlist: " << playlist_name << std::endl;
     this->playlist = Playlist(playlist_name);    
     for(int track_index : track_indices){
 
@@ -116,8 +115,8 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
             else {
                 cloned_track->load();
                 cloned_track->analyze_beatgrid();
-                playlist.add_track(cloned_track.get());           
-                std::cout << "Added" << cloned_track->get_title() << "to playlist" <<playlist_name <<std::endl;
+                playlist.add_track(cloned_track.release());           
+            //    std::cout << "Added" << cloned_track->get_title() << "to playlist" <<playlist_name <<std::endl;
             }    
         }
         else {
@@ -126,7 +125,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
         }
     }
      
-    std::cout << "[INFO] Playlist loaded:" << playlist_name <<"(" << playlist.get_track_count()<< "tracks)" << std::endl;
+    std::cout << "[INFO] Playlist loaded: " << playlist_name <<" (" << playlist.get_track_count()<< " tracks)" << std::endl;
 
     // For now, add a placeholder to fix the linker error
     // (void)playlist_name;  // Suppress unused parameter warning
@@ -140,6 +139,7 @@ void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name,
 std::vector<std::string> DJLibraryService::getTrackTitles() const {
     // Your implementation here
     std::vector<AudioTrack*> tracks = playlist.getTracks();
+    std::reverse(tracks.begin(), tracks.end());
     std::vector<std::string> title_tracks;
 
     for(AudioTrack* track : tracks){

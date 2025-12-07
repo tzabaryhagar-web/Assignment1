@@ -79,8 +79,9 @@ int DJSession::load_track_to_controller(const std::string& track_name) {
         stats.errors++;  
         return 0;
     }
-    std::cout<< "[System] loading track " <<track_name <<"to controller...\n";
+    std::cout<< "[System] Loading track '" << track_name << "' to controller...\n";
     int cache_value = controller_service.loadTrackToCache(*track);
+    controller_service.displayCacheStatus();
     if (cache_value == 1)   
         stats.cache_hits++;
     else if (cache_value == 0)
@@ -153,7 +154,7 @@ void DJSession::simulate_dj_performance() {
     std::cout << "Cache Capacity: " << session_config.controller_cache_size << " slots (LRU policy)" << std::endl;
     std::cout << "\n--- Processing Tracks ---" << std::endl;
 
-    std::cout << "TODO: Implement the DJ performance simulation workflow here." << std::endl;
+    //std::cout << "TODO: Implement the DJ performance simulation workflow here." << std::endl;
     // Your implementation here
     std::vector<std::string> playlists_to_run;
 
@@ -175,7 +176,6 @@ void DJSession::simulate_dj_performance() {
         playlists_to_run.push_back(playlist_name);
         }
     }
-    std::cout << "Session canceled by the user or all playlists played\n";
 
     for (const std::string& playlist_name : playlists_to_run) {
         bool loaded_playlisy = load_playlist(playlist_name);
@@ -190,24 +190,28 @@ void DJSession::simulate_dj_performance() {
         std::vector<std::string> track_titles = library_service.getTrackTitles();
         for (const std::string& track_title: track_titles) {
             // track processing loop
-            std::cout << "\n–- Processing:" <<track_title <<"\n";
+            std::cout << "\n--- Processing: " <<track_title <<" ---" <<"\n";
             stats.tracks_processed++; 
             // cache loading phase 
             load_track_to_controller(track_title); // the function updates the cache stats
             load_track_to_mixer_deck(track_title); // the function updates the cache stats
-
-            print_session_summary();
         }
+        print_session_summary();
     }
+    std::cout << "Session cancelled by user or all playlists played.\n";
+
     // reset stats for next playlist
-    stats.tracks_processed = 0;
-    stats.cache_hits = 0;
-    stats.cache_misses = 0;
-    stats.cache_evictions = 0;
-    stats.deck_loads_a = 0;
-    stats.deck_loads_b = 0;
-    stats.transitions = 0;
-    stats.errors = 0;        
+    /*
+        stats.tracks_processed = 0;
+        stats.cache_hits = 0;
+        stats.cache_misses = 0;
+        stats.cache_evictions = 0;
+        stats.deck_loads_a = 0;
+        stats.deck_loads_b = 0;
+        stats.transitions = 0;
+        stats.errors = 0;   
+    */
+    
 }
 
 

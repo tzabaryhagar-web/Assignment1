@@ -10,7 +10,7 @@ MixingEngineService::MixingEngineService()
     : decks(), active_deck(1), auto_sync(false), bpm_tolerance(0)
 {
     // Your implementation here
-    std::cout<<"[MixingEngineService] Initialized with 2 empty decks\n";
+    std::cout<<"[MixingEngineService] Initialized with 2 empty decks.\n";
 }
 
 /**
@@ -18,7 +18,7 @@ MixingEngineService::MixingEngineService()
  */
 MixingEngineService::~MixingEngineService() {
     // Your implementation here
-    std::cout<<"[MixingEngineService] Cleaning up decks.... \n";
+    std::cout<<"[MixingEngineService] Cleaning up decks...\n";
     active_deck = 0;
     bpm_tolerance = 0;
     auto_sync = false;
@@ -40,7 +40,7 @@ MixingEngineService::~MixingEngineService() {
  */
 int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
     // Your implementation here
-    std::cout<<"\n===Loading Track to Deck=== \n";
+    std::cout<<"\n=== Loading Track to Deck ===\n";
     
     // insert first track
     if(decks[0] == nullptr && decks[1] == nullptr) {
@@ -62,7 +62,7 @@ int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
             return -1;
         }
         int target_deck = 1 - active_deck;
-        std::cout<<"[Deck Switch] Target deck:" <<target_deck <<"\n";
+        std::cout<<"[Deck Switch] Target deck: " <<target_deck <<"\n";
         if(decks[target_deck]){
             delete decks[target_deck];
             decks[target_deck] = nullptr;
@@ -74,19 +74,20 @@ int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
         if (decks[active_deck] != nullptr && auto_sync){
             if (can_mix_tracks(track_to_clone)){ // function from section 4
                 decks[target_deck] = track_to_clone.release();
-                std::cout<<"[Load Complete]" << decks[target_deck]->get_title() 
-                            <<"is now loaded on deck" << target_deck <<"\n";
+                std::cout << "[Load Complete] '" << decks[target_deck]->get_title() << "' is now loaded on deck "<< target_deck<< "\n";
             }
             // section J
             if (decks[active_deck] != nullptr) {
-                std::cout<<"[Unload] Unloading previous deck" << decks[active_deck]->get_title();
+                std::cout<<"[Unload] Unloading previous deck" << decks[active_deck]->get_title() <<"\n";
                 delete decks[active_deck];
                 decks[active_deck] = nullptr;
             }
         }
         active_deck = target_deck;
-        std::cout<<"[Active Deck] Switched to deck" << target_deck;
+        std::cout<<"[Active Deck] Switched to deck " << target_deck <<"\n";
+        displayDeckStatus();
     }
+    
     return active_deck; // Placeholder
 }
 
