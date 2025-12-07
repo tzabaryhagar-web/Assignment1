@@ -10,6 +10,9 @@ MixingEngineService::MixingEngineService()
     : decks(), active_deck(1), auto_sync(false), bpm_tolerance(0)
 {
     // Your implementation here
+    // Initialize deck pointers to nullptr
+    decks[0] = nullptr;
+    decks[1] = nullptr;
     std::cout<<"[MixingEngineService] Initialized with 2 empty decks.\n";
 }
 
