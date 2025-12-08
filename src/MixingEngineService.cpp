@@ -45,53 +45,58 @@ int MixingEngineService::loadTrackToDeck(const AudioTrack& track) {
     // Your implementation here
     std::cout<<"\n=== Loading Track to Deck ===\n";
     
-    // insert first track
-    if(decks[0] == nullptr && decks[1] == nullptr) {
-        PointerWrapper<AudioTrack> wrapped_track(track.clone());
+    PointerWrapper<AudioTrack> wrapped_track = track.clone();
 
-        if (!wrapped_track) {
-            std::cerr << "[ERROR] Track: " << track.get_title() << " failed to clone\n";
-            return -1;
-        
-        }
-        decks[0] = wrapped_track.release();
-        active_deck = 0;
+    // if clone failed
+    if (!wrapped_track) {
+        std::cout << "[ERROR] Track: " << track.get_title() << " failed to clone\n";
+        return -1;
+    }
+
+    // insert track
+    size_t target_deck;
+    if(decks[0] == nullptr && decks[1] == nullptr) {
+        target_deck = 0;
     }
 
     else {
-        PointerWrapper<AudioTrack> track_to_clone(track.clone());
-        if (!track_to_clone) {
-            std::cout<<"[ERROR] Track:" << track.get_title() << "failed to clone\n";
-            return -1;
-        }
-        int target_deck = 1 - active_deck;
-        std::cout<<"[Deck Switch] Target deck: " <<target_deck <<"\n";
-        if(decks[target_deck]){
-            delete decks[target_deck];
-            decks[target_deck] = nullptr;
-        }
-        track_to_clone->load();
-        track_to_clone->analyze_beatgrid();
-        
-        // section H + I
-        if (decks[active_deck] != nullptr && auto_sync){
-            if (can_mix_tracks(track_to_clone)){ // function from section 4
-                decks[target_deck] = track_to_clone.release();
-                std::cout << "[Load Complete] '" << decks[target_deck]->get_title() << "' is now loaded on deck "<< target_deck<< "\n";
-            }
-            // section J
-            if (decks[active_deck] != nullptr) {
-                std::cout<<"[Unload] Unloading previous deck" << decks[active_deck]->get_title() <<"\n";
-                delete decks[active_deck];
-                decks[active_deck] = nullptr;
-            }
-        }
-        active_deck = target_deck;
-        std::cout<<"[Active Deck] Switched to deck " << target_deck <<"\n";
-        displayDeckStatus();
+        target_deck = 1 - active_deck;
     }
+
+    std::cout<<"[Deck Switch] Target deck: " <<target_deck <<"\n";
+    if(decks[target_deck]){
+        delete decks[target_deck];
+        decks[target_deck] = nullptr;
+    }
+
+    wrapped_track->load();
+    wrapped_track->analyze_beatgrid();
+        
+    // section H + I
+    if (decks[active_deck] != nullptr && auto_sync){
+        if (!can_mix_tracks(wrapped_track)){ 
+           sync_bpm(wrapped_track);
+        }
+        /*
+        // section J
+        if (decks[active_deck] != nullptr) {
+            std::cout<<"[Unload] Unloading previous deck" << decks[active_deck]->get_title() <<"\n";
+            delete decks[active_deck];
+            decks[active_deck] = nullptr;
+        }
+        */
+    }
+    else if (auto_sync)
+        std::cout << "[Sync BPM] Cannot sync - one of the decks is empty." << std::endl;
+        
+    decks[target_deck] = wrapped_track.release();
+    std::cout << "[Load Complete] '" << decks[target_deck]->get_title() << "' is now loaded on deck "<< target_deck<< "\n";
+
+    active_deck = target_deck;
+    std::cout<<"[Active Deck] Switched to deck " << target_deck <<"\n";
+    displayDeckStatus();
     
-    return active_deck; // Placeholder
+    return target_deck; // Placeholder
 }
 
 /**
@@ -146,6 +151,6 @@ void MixingEngineService::sync_bpm(const PointerWrapper<AudioTrack>& track) cons
         int track_bpm = track->get_bpm();
         int avg_bpm = (decks[active_deck]->get_bpm() + track_bpm) / 2;
         track->set_bpm(avg_bpm);
-        std::cout << "[Sync BPM] Syncing BPM from " << decks[active_deck]->get_title() << "to" << track->get_title() << "\n";
+        std::cout << "[Sync BPM] Syncing BPM from " << track_bpm << " to " << avg_bpm << "\n";
     }
 }
